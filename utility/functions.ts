@@ -128,6 +128,7 @@ export function addText(
 
     const id: string = generateId();
     const textObj: SlideText = { type: "text", id, text, font, rect };
+
     const newSlide: Slide = {
         ...slide,
         slideObjects: slide.slideObjects.getNewOrderedMapWithPushed(id, textObj),
@@ -186,12 +187,12 @@ function updateSlideObj<T extends SlideObj>(
         return presentation;
     }
 
-    const slide: Slide = presentation.slides.getElementById(slideId);
+    const slide: Slide | undefined = presentation.slides.getElementById(slideId);
     if (!slide) {
         return presentation;
     }
 
-    const slideObj: SlideObj = slide.slideObjects.getElementById(objId);
+    const slideObj: SlideObj | undefined = slide.slideObjects.getElementById(objId);
     if (!slideObj) {
         return presentation;
     }
@@ -279,7 +280,7 @@ function updateSlideTextFont(
         return p;
     }
 
-    const obj = slide.slideObjects.getElementById(slideId);
+    const obj = slide.slideObjects.getElementById(textObjId);
     if (!obj || obj.type !== "text") {
         return p;
     }
@@ -290,7 +291,7 @@ function updateSlideTextFont(
         font: updater(textObj.font),
     };
 
-    return updateSlideObj<SlideText>(p, slideId, textObjId, newObj);
+    return updateSlideObj<SlideText>(p, slideId, textObjId, { font: newObj.font });
 }
 
 export function changeSlideTextString(

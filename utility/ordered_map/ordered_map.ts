@@ -1,80 +1,68 @@
 import {Collection} from "./collection";
 
 export class OrderedMap<T> {
-    private collection: Collection<T>;
-    private order: string[];
+    private readonly collection: Collection<T>;
+    private readonly order: string[];
 
     constructor(collection: Collection<T> = {}, order: string[] = []) {
         this.collection = { ...collection };
-        this.order = [ ...order ];
+        this.order = [...order];
     }
 
-    getElementById(id: string): T {
+    getElementById(id: string): T | undefined {
         return this.collection[id];
     }
 
 
     getCollection(): Collection<T> {
-        return this.collection;
+        return { ...this.collection };
     }
 
     getOrder(): string[] {
-        return this.order;
-    }
-
-    empty() {
-        this.collection = { };
-        this.order = [];
-    }
-
-    pushBack(id: string, element: T) {
-        this.collection = { ...this.collection, [id]: element };
-        this.order = [ ...this.order, id ];
-    }
-
-    remove(id: string) {
-        if (this.collection[id]) {
-            // eslint-disable-next-line @typescript-eslint/no-unused-vars
-            const { [id]: _, ...rest } = this.collection;
-            this.collection = rest;
-            this.order = this.order.filter((x) => x !== id);
-        }
+        return [...this.order];
     }
 
     getNewOrderedMapWithRemoved(id: string): OrderedMap<T> {
-        if (!this.collection[id]) {
+        if (!(id in this.collection)) {
             return this;
         }
 
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { [id]: _, ...rest } = this.collection;
+        const newColl: Collection<T> = { ...this.collection };
+        delete newColl[id];
+
         const newOrder = this.order.filter(x => x !== id);
-        return new OrderedMap(rest, newOrder);
+
+        return new OrderedMap(newColl, newOrder);
     }
 
     getNewOrderedMapWithPushed(id: string, element: T): OrderedMap<T> {
-        const newColl = { ...this.collection };
-        let newOrder = [ ...this.order ];
+        const newColl: Collection<T> = { ...this.collection };
+        const newOrder = [...this.order];
 
-        if (!newColl[id]) {
-            newOrder = [...newOrder, id];
+        if (!(id in newColl)) {
+            newOrder.push(id);
         }
+
         newColl[id] = element;
 
         return new OrderedMap(newColl, newOrder);
     }
 
     getNewOrderedMapWithMoved(id: string, toIdx: number): OrderedMap<T> {
-        const order = [...this.getOrder()];
-        const fromIdx = order.indexOf(id);
+        const newOrder = [...this.order];
+        const fromIdx = newOrder.indexOf(id);
 
-        if (fromIdx === -1 || toIdx < 0 || toIdx >= order.length || fromIdx === toIdx) {
+        if (fromIdx === -1 || toIdx < 0 || toIdx > newOrder.length || fromIdx === toIdx) {
             return this;
         }
 
-        order.splice(fromIdx, 1);
-        order.splice(toIdx, 0, id);
+        newOrder.splice(fromIdx, 1);
+        newOrder.splice(toIdx, 0, id);
 
-        return new OrderedMap(this.getCollection(), order);
+        return new OrderedMap({ ...this.collection }, newOrder);
+    }
+
+    length(): number {
+        return this.order.length;
     }
 }
